@@ -17,10 +17,10 @@ import clubIntegrationsRoutes from "./routes/clubIntegrations.js";
 
 const app = express();
 
+app.set("trust proxy", 1);
 app.use(helmet());
 app.use(cookieParser());
 
-// Permite localhost em dev, e a URL da Vercel/Netlify em produção
 const allowedOrigins = [
   "http://192.168.15.50:5173",
   "http://localhost:5173",
@@ -70,7 +70,7 @@ app.use("/clubs/:clubId/meetings/:meetingId/reviews", reviewsRoutes);
 app.use("/clubs/:clubId/messages", messagesRoutes);
 app.use("/", clubIntegrationsRoutes);
 
-// --- TRATAMENTO DE ERROS (inclui erro de JSON malformado no body) ---
+// --- TRATAMENTO DE ERROS ---
 app.use((err, req, res, next) => {
   if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
     return res

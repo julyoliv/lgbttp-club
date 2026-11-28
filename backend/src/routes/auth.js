@@ -35,7 +35,7 @@ function getCookieOptions() {
   return {
     httpOnly: true,
     secure: isProd,
-    sameSite: isProd ? "none" : "strict",
+    sameSite: "lax",
     maxAge: parseExpiresInMs(expiresIn),
   };
 }
@@ -136,7 +136,7 @@ router.post("/logout", (req, res) => {
   res.clearCookie("token", {
     httpOnly: true,
     secure: isProd,
-    sameSite: isProd ? "none" : "strict",
+    sameSite: "lax",
   });
   return res.status(204).end();
 });
