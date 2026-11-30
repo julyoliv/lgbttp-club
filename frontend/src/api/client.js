@@ -59,6 +59,8 @@ export const authApi = {
   login: (data) => api.post("/auth/login", data),
   logout: () => api.post("/auth/logout"),
   me: (options) => api.get("/auth/me", options),
+  forgotPassword: (data) => api.post("/auth/forgot-password", data),
+  resetPassword: (data) => api.post("/auth/reset-password", data),
 };
 
 export const clubsApi = {

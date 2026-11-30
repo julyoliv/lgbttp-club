@@ -1,10 +1,14 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import PasswordInput from "../components/PasswordInput";
 
 export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const successMessage = location.state?.message || "";
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -38,6 +42,12 @@ export default function Login() {
 
         <h1 className="text-2xl font-bold text-gray-900 mb-6">Entrar</h1>
 
+        {successMessage && !error && (
+          <p className="text-green-700 text-sm mb-4 text-center">
+            {successMessage}
+          </p>
+        )}
+
         {error && (
           <p className="text-red-600 text-sm mb-4 text-center">{error}</p>
         )}
@@ -53,16 +63,24 @@ export default function Login() {
             className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-violet-500 focus:border-violet-500"
             required
           />
-          <input
-            type="password"
-            aria-label="Senha"
-            autoComplete="current-password"
-            placeholder="Senha"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-violet-500 focus:border-violet-500"
-            required
-          />
+          <div>
+            <PasswordInput
+              aria-label="Senha"
+              autoComplete="current-password"
+              placeholder="Senha"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+            <div className="flex justify-end mt-1.5">
+              <Link
+                to="/forgot-password"
+                className="text-xs text-violet-600 font-medium hover:text-violet-700 hover:underline"
+              >
+                Esqueci minha senha
+              </Link>
+            </div>
+          </div>
 
           <button
             type="submit"

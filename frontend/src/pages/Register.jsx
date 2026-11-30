@@ -1,11 +1,17 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import PasswordInput from "../components/PasswordInput";
 
 export default function Register() {
   const { register } = useAuth();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+  });
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -16,9 +22,20 @@ export default function Register() {
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
+
+    if (form.password !== form.confirmPassword) {
+      setError("As senhas não coincidem");
+      return;
+    }
+
     setSubmitting(true);
     try {
-      await register(form.name, form.email, form.password);
+      await register(
+        form.name,
+        form.email,
+        form.password,
+        form.confirmPassword,
+      );
       navigate("/");
     } catch (err) {
       setError(err.message || "Erro ao cadastrar");
@@ -65,14 +82,23 @@ export default function Register() {
             className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-violet-500 focus:border-violet-500"
             required
           />
-          <input
-            type="password"
+          <PasswordInput
             aria-label="Senha"
             autoComplete="new-password"
             placeholder="Senha (mín. 8 caracteres)"
             value={form.password}
             onChange={(e) => update("password", e.target.value)}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-violet-500 focus:border-violet-500"
+            required
+            minLength={8}
+          />
+          <PasswordInput
+            aria-label="Confirmar senha"
+            autoComplete="new-password"
+            placeholder="Confirmar senha"
+            value={form.confirmPassword}
+            onChange={(e) => update("confirmPassword", e.target.value)}
+            showLabel="Mostrar confirmação de senha"
+            hideLabel="Ocultar confirmação de senha"
             required
             minLength={8}
           />

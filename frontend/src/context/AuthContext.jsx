@@ -43,15 +43,19 @@ export function AuthProvider({ children }) {
     return loggedUser;
   }, []);
 
-  const register = useCallback(async (name, email, password) => {
-    const { user: createdUser } = await authApi.register({
-      name,
-      email,
-      password,
-    });
-    setUser(createdUser);
-    return createdUser;
-  }, []);
+  const register = useCallback(
+    async (name, email, password, confirmPassword) => {
+      const { user: createdUser } = await authApi.register({
+        name,
+        email,
+        password,
+        confirmPassword,
+      });
+      setUser(createdUser);
+      return createdUser;
+    },
+    [],
+  );
 
   const logout = useCallback(async () => {
     try {
