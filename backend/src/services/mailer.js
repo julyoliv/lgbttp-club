@@ -19,24 +19,22 @@ function createTransporter() {
   });
 }
 
-export async function sendPasswordResetEmail({ to, resetUrl }) {
-  const transporter = createTransporter();
-  const from = process.env.MAIL_FROM || '"lgbttp-club" <no-reply@lgbttp.club>';
-
-  if (!transporter) {
-    console.info(`[DEV MAIL] Link de recuperação para ${to}: ${resetUrl}`);
-    return;
-  }
+export async function sendPasswordResetEmail(toEmail, rawToken) {
+  const baseUrl = (
+    process.env.FRONTEND_URL || "https://lgbttp-club.vercel.app"
+  ).replace(/\/$/, "");
+  const fromEmail = process.env.FROM_EMAIL;
+  const resetUrl = `${baseUrl}/redefinir-senha?token=${encodeURIComponent(rawToken)}`;
 
   await transporter.sendMail({
-    from,
-    to,
+    from: `"LGBTTP Club" <${fromEmail}>`,
+    to: toEmail,
     subject: "Recuperação de senha",
-    text: `Você solicitou a redefinição de senha. Acesse o link (válido por 15 minutos): ${resetUrl}`,
+    text: `Acesse o link para redefinir sua senha (válido por 15 minutos): ${resetUrl}`,
     html: `
-      <p>Você solicitou a redefinição de senha.</p>
-      <p><a href="${resetUrl}">Clique aqui para criar uma nova senha</a> (válido por 15 minutos).</p>
-      <p>Se você não solicitou essa alteração, ignore este e-mail.</p>
+      <p>Recebemos um pedido para redefinir a senha da sua conta.</p>
+      <p><a href="${resetUrl}">Clique aqui para criar uma nova senha</a></p>
+      <p>Este link expira em 15 minutos. Se você não solicitou, ignore este e-mail.</p>
     `,
   });
 }
