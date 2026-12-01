@@ -19,16 +19,22 @@ function createTransporter() {
   });
 }
 
-export async function sendPasswordResetEmail(toEmail, rawToken) {
-  const baseUrl = (
-    process.env.FRONTEND_URL || "https://lgbttp-club.vercel.app"
-  ).replace(/\/$/, "");
-  const fromEmail = process.env.FROM_EMAIL;
-  const resetUrl = `${baseUrl}/redefinir-senha?token=${encodeURIComponent(rawToken)}`;
+export async function sendPasswordResetEmail({ to, resetUrl }) {
+  const fromEmail =
+    process.env.MAIL_FROM ||
+    process.env.FROM_EMAIL ||
+    "no-reply@lgbttp-club.vercel.app";
+
+  const transporter = createTransporter();
+
+  if (!transporter) {
+    console.log(`[DEV MAIL] Link de recuperação para ${to}: ${resetUrl}`);
+    return;
+  }
 
   await transporter.sendMail({
     from: `"LGBTTP Club" <${fromEmail}>`,
-    to: toEmail,
+    to,
     subject: "Recuperação de senha",
     text: `Acesse o link para redefinir sua senha (válido por 15 minutos): ${resetUrl}`,
     html: `
